@@ -1,4 +1,3 @@
-```python
 import streamlit as st
 import hashlib, json, os
 
@@ -131,4 +130,3 @@ else:
         st.metric("Cash Sales", f"₦{shop['sales']}")
         st.metric("Profit", f"₦{shop['profit']}")
         st.metric("Total Debt Outside", f"₦{sum(shop['debtors'].values())}")
-```
