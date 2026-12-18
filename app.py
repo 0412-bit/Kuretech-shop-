@@ -44,7 +44,7 @@ if not st.session_state.user:
                 st.session_state.user = username
                 st.rerun()
         else:
-            st.error("Wrong username or password"
+            st.error("Wrong username or password")
     st.stop()
 
 username = st.session_state.user
