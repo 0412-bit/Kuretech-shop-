@@ -39,7 +39,7 @@ if not st.session_state.user:
         user = db["users"].get(username)
         if user and user["password"] == hash_pw(password):
             if not user["active"]:
-                st.error("Your account is paused. Contact KureTech
+                st.error("Your account is paused. Contact KureTech")
             else:
                 st.session_state.user = username
                 st.rerun()
