@@ -13,7 +13,7 @@ if os.path.exists(FILE):
 else:
     db = {
         "users": {
-            "admin_kure": {"password": hash_pw("kure1234"), "role": "admin", "active": True},
+            "admin_kure": {"password": hash_pw("asabe9904"), "role": "admin", "active": True},
             "shop1": {"password": hash_pw("1234"), "role": "shop", "active": True, "shop_name": "Musa Store"}
         },
         "shops": {
