@@ -281,16 +281,28 @@ else:
         ["Sell Item", "See Stock", "Add Item", "Debtors", "Report"]
     )
 
-      # ADD ITEM
-        if menu == "Add Item":
-            st.subheader("Add New Item")
+          # ADD ITEM[span_3](start_span)[span_3](end_span)
+    if menu == "Add Item":[span_4](start_span)[span_4](end_span)
+        st.subheader("Add New Item")[span_5](start_span)[span_5](end_span)
 
-            name = st.text_input("Item Name").strip().lower()
-            qty = st.number_input("Quantity", min_value=1, step=1)
-            sell = st.number_input("Selling Price ₦", min_value=0.0)
-            cost = st.number_input("Cost Price ₦", min_value=0.0)
+        name = st.text_input("Item Name").strip().lower()[span_6](start_span)[span_6](end_span)
+        qty = st.number_input("Quantity", min_value=1, step=1)[span_7](start_span)[span_7](end_span)
+        sell = st.number_input("Selling Price #", min_value=0.0)[span_8](start_span)[span_8](end_span)
+        cost = st.number_input("Cost Price #", min_value=0.0)[span_9](start_span)[span_9](end_span)
 
-            if st.button("Add"):
+        if st.button("Add"):[span_10](start_span)[span_10](end_span)
+            if not name:[span_11](start_span)[span_11](end_span)
+                st.error("Enter an item name.")[span_12](start_span)[span_12](end_span)
+            elif sell <= 0 or cost < 0:[span_13](start_span)[span_13](end_span)
+                st.error("Enter valid prices.")[span_14](start_span)[span_14](end_span)
+            elif name in shop["stock"]:[span_15](start_span)[span_15](end_span)
+                st.error("Item already exists. Use another name.")[span_16](start_span)[span_16](end_span)
+            else:[span_17](start_span)[span_17](end_span)
+                shop["stock"][name] = [qty, sell, cost][span_18](start_span)[span_18](end_span)
+                save()[span_19](start_span)[span_19](end_span)
+                st.success(f"{name} added successfully!")[span_20](start_span)[span_20](end_span)
+                st.rerun()[span_21](start_span)[span_21](end_span)
+
                 if not name:
                     st.error("Enter an item name.")
 
