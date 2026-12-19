@@ -61,7 +61,7 @@ if user and user.get("role") != "admin":
         st.rerun()
         else:
             st.error("Invalid Username or Password")
-        st.markdown("---")
+            st.markdown("---")
         with st.expander("Create New Account"):
             st.write("60 Days FREE - No Approval Needed. Start Now!")
             new_shop2 = st.text_input("Your Shop Name")
