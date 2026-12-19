@@ -79,6 +79,18 @@ else:
             st.success("Account Created! Now login above with your new username.")
         else:
             st.error("Fill Shop Name, Username and Password")
+    st.markdown("---")
+    st.subheader("Forgot Password?")
+    forgot_user = st.text_input("Your Username for Reset")
+    forgot_shop = st.text_input("Your Shop Name for Reset")
+    forgot_pass = st.text_input("New Password", type="password")
+    if st.button("Reset My Password"):
+        if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
+            db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
+            save()
+            st.success("Password Reset! Now login above with your new password.")
+        else:
+            st.error("Username or Shop Name does not match. Message admin on WhatsApp.")
     st.stop()
 username = st.session_state.user
 role = db["users"][username]["role"]
