@@ -60,7 +60,6 @@ if user and user.get("role") != "admin":
     else:
         st.session_state.user = username
         st.rerun()
-else:
 st.markdown("---")
 st.header("Forgot Password?")   <- NOW OUTSIDE, IN FRONT VIEW
 st.write("Follow these steps to change your password:")
