@@ -59,7 +59,7 @@ if user and user.get("role") != "admin":
             st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
         st.session_state.user = username
         st.rerun()
-st.markdown("---")
+    st.markdown("---")
     with st.expander("Create New Account"):
         st.write("60 Days FREE - No Approval Needed. Start Now!")
         new_shop2 = st.text_input("Your Shop Name")
@@ -91,7 +91,6 @@ st.markdown("---")
                 st.success("Password Reset! Now login above.")
             else:
                 st.error("Username or Shop Name does not match.")
-        
     st.stop()
 username = st.session_state.user
 role = db["users"][username]["role"]
