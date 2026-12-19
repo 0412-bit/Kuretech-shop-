@@ -32,37 +32,27 @@ if "user" not in st.session_state:
     st.session_state.user = None
 
 # LOGIN
-if not st.session_state.user:
-    username = st.text_input("Username")
-    password = st.text_input("Password", type="password")
-    login_clicked = st.button("Login")
+
+username = st.text_input("Username")
+password = st.text_input("Password", type="password")
+
+if st.button("Login"):
+
     user = db["users"].get(username)
-if user and user.get("role") != "admin":
-    created = user.get("created", str(date.today()))
-    days_used = (date.today() - date.fromisoformat(created)).days
-    if days_left <= 0:
-        st.error("Your 2 months FREE trial has ended.")
-        st.write("Pay ₦1,500 to continue for 1 more month.")
-        st.write("Pay to Opay: 9066964729")
-        st.write("Account Name: Kure Ishaku")
-        st.write("After payment, upload your receipt below.")
-        receipt = st.file_uploader("Upload Payment Receipt", type=["jpg", "png", "jpeg"])
-        if st.button("I Have Paid"):
-            st.success("Receipt received! Admin will activate you soon.")
-            st.link_button("Chat Admin on WhatsApp", "https://wa.me/2349066964729")
-            st.stop()
-    else:
-        st.info(f"You have {days_left} days left of your free trial")
 
     if user and user["password"] == hash_pw(password):
-        if not user["active"]:
-            st.error("Invalid Username or Password")
+
+        if not user.get("active", True):
+            st.error("Your account is not active.")
+
         else:
             st.session_state.user = username
             st.rerun()
 
-        st.markdown("---")
+    else:
+        st.error("Invalid Username or Password")
 
+st.markdown("---")
         with st.expander("Create New Account"):
             st.write("60 Days FREE - No Approval Needed. Start Now!")
             st.write("60 Days FREE - No Approval Needed. Start Now!")
