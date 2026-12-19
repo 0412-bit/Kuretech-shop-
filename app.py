@@ -255,55 +255,177 @@ if role == "admin":
         else:
             st.error("Username already exists or empty")
 
-# SHOP PAGE
-else:
-    shop = db["shops"][username]
-    st.header(db["users"][username]["shop_name"])
-    
-    menu = st.selectbox("Menu", ["Sell Item", "See Stock", "Add Item", "Debtors", "Report"])
-    
-    if menu == "Add Item":
-        name = st.text_input("Item Name").lower()
-        qty = st.number_input("Quantity", min_value=1)
-        sell = st.number_input("Selling Price ₦")
-        cost = st.number_input("Cost Price ₦")
-        if st.button("Add"):
-            shop["stock"][name] = [qty, sell, cost]
-            save(); st.success("Added!")
-            
-    elif menu == "See Stock":
-        for item, info in shop["stock"].items():
-            st.write(f"**{item}**: {info[0]} left - ₦{info[1]}")
-            if info[0] <= 3:
-                st.error(f"{item} is finishing!")
-                
-    elif menu == "Sell Item" and shop["stock"]:
-        item = st.selectbox("Item", list(shop["stock"].keys()))
-        qty = st.number_input("Quantity", min_value=1, value=1)
-        paid = st.radio("Paid?", ["Yes", "No - Debt"])
-        customer = st.text_input("Customer Name") if paid == "No - Debt" else ""
-        if st.button("Complete Sale"):
-            if shop["stock"][item][0] >= qty:
-                total = shop["stock"][item][1] * qty
-                profit = total - (shop["stock"][item][2] * qty)
-                shop["stock"][item][0] -= qty
-                shop["profit"] += profit
-                if paid == "Yes":
-                    shop["sales"] += total
-                    st.success(f"Sold ₦{total}")
+
+    # SHOP PAGE
+    else:
+        shop = db["shops"][username]
+
+        st.header(db["users"][username]["shop_name"])
+
+        menu = st.selectbox(
+            "Menu",
+            ["Sell Item", "See Stock", "Add Item", "Debtors", "Report"]
+        )
+
+        # ADD ITEM
+        if menu == "Add Item":
+            st.subheader("Add New Item")
+
+            name = st.text_input("Item Name").strip().lower()
+            qty = st.number_input("Quantity", min_value=1, step=1)
+            sell = st.number_input("Selling Price ₦", min_value=0.0)
+            cost = st.number_input("Cost Price ₦", min_value=0.0)
+
+            if st.button("Add"):
+                if not name:
+                    st.error("Enter an item name.")
+
+                elif sell <= 0 or cost < 0:
+                    st.error("Enter valid prices.")
+
+                elif name in shop["stock"]:
+                    st.error("Item already exists. Use another name.")
+
                 else:
-                    shop["debtors"][customer] = shop["debtors"].get(customer, 0) + total
-                    st.warning(f"{customer} owes ₦{shop['debtors'][customer]}")
-                save()
+                    shop["stock"][name] = [qty, sell, cost]
+                    save()
+                    st.success(f"{name} added successfully!")
+                    st.rerun()
+
+        # SEE STOCK
+        elif menu == "See Stock":
+            st.subheader("Available Stock")
+
+            if shop["stock"]:
+                for item, info in shop["stock"].items():
+                    st.write(
+                        f"**{item.title()}** - "
+                        f"Quantity: {info[0]} | "
+                        f"Selling Price: ₦{info[1]:,.2f} | "
+                        f"Cost Price: ₦{info[2]:,.2f}"
+                    )
+
+                    if info[0] <= 3:
+                        st.warning(f"{item.title()} is finishing!")
+
             else:
-                st.error("Not enough stock")
-                
-    elif menu == "Debtors":
-        st.write(shop["debtors"] if shop["debtors"] else "Nobody owes you")
-        
-    elif menu == "Report":
-        st.metric("Cash Sales", f"₦{shop['sales']}")
-        st.metric("Profit", f"₦{shop['profit']}")
-        st.metric("Total Debt Outside", f"₦{sum(shop['debtors'].values())}")
-st.markdown("---")
-st.caption("© 2026 KureTech | WhatsApp: 09066964729 | Pay: Opay 9066964729")
+                st.info("No items available. Please add stock.")
+
+        # SELL ITEM
+        elif menu == "Sell Item":
+            st.subheader("Sell Item")
+
+            if shop["stock"]:
+                item = st.selectbox(
+                    "Select Item",
+                    list(shop["stock"].keys())
+                )
+
+                qty = st.number_input(
+                    "Quantity",
+                    min_value=1,
+                    step=1
+                )
+
+                paid = st.radio(
+                    "Payment",
+                    ["Yes", "No - Debt"]
+                )
+
+                customer = ""
+
+                if paid == "No - Debt":
+                    customer = st.text_input("Customer Name").strip()
+
+                if st.button("Complete Sale"):
+
+                    if qty > shop["stock"][item][0]:
+                        st.error("Not enough stock!")
+
+                    elif paid == "No - Debt" and not customer:
+                        st.error("Enter customer name.")
+
+                    else:
+                        total = shop["stock"][item][1] * qty
+
+                        profit = (
+                            shop["stock"][item][1]
+                            - shop["stock"][item][2]
+                        ) * qty
+
+                        shop["stock"][item][0] -= qty
+
+                        shop["profit"] += profit
+
+                        if paid == "Yes":
+                            shop["sales"] += total
+
+                            st.success(
+                                f"Sale successful! Total: ₦{total:,.2f}"
+                            )
+
+                        else:
+                            shop["debtors"][customer] = (
+                                shop["debtors"].get(customer, 0) + total
+                            )
+
+                            st.warning(
+                                f"{customer} owes ₦{shop['debtors'][customer]:,.2f}"
+                            )
+
+                        save()
+                        st.rerun()
+
+            else:
+                st.info("No stock available for sale.")
+
+        # DEBTORS
+        elif menu == "Debtors":
+            st.subheader("Customer Debts")
+
+            if shop["debtors"]:
+                for customer, amount in shop["debtors"].items():
+                    st.write(
+                        f"**{customer}** owes ₦{amount:,.2f}"
+                    )
+
+                total_debt = sum(shop["debtors"].values())
+
+                st.warning(
+                    f"Total Outstanding Debt: ₦{total_debt:,.2f}"
+                )
+
+            else:
+                st.success("Nobody owes you!")
+
+        # REPORT
+        elif menu == "Report":
+            st.subheader("Business Report")
+
+            total_debt = sum(shop["debtors"].values())
+
+            st.metric(
+                "Cash Sales",
+                f"₦{shop['sales']:,.2f}"
+            )
+
+            st.metric(
+                "Total Profit",
+                f"₦{shop['profit']:,.2f}"
+            )
+
+            st.metric(
+                "Total Debt Outside",
+                f"₦{total_debt:,.2f}"
+            )
+
+            st.metric(
+                "Total Stock Items",
+                len(shop["stock"])
+            )
+
+        st.markdown("---")
+
+        st.caption(
+            "© 2026 KureTech | WhatsApp: 09066964729 | Pay: Opay 9066964729"
+        )
