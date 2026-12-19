@@ -79,7 +79,7 @@ if st.button("Reset My Password"):
                 st.error("Username or Shop Name does not match.")
 
 st.markdown("---")
-        st.write("60 Days FREE - No Approval Needed. Start Now!")
+st.write("60 Days FREE - No Approval Needed. Start Now!")
         new_shop2 = st.text_input("Your Shop Name")
         new_user2 = st.text_input("Choose Username")
         new_pass2 = st.text_input("Choose Password", type="password")
