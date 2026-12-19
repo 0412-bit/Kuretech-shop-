@@ -356,88 +356,53 @@ else:
 
                     elif paid == "No - Debt" and not customer:
                         st.error("Enter customer name.")
+                            else:
+            total = shop["stock"][item][1] * qty
+            profit = (shop["stock"][item][1] - shop["stock"][item][2]) * qty
 
-                    else:
-                        total = shop["stock"][item][1] * qty
+            shop["stock"][item][0] -= qty
+            if shop["stock"][item][0] <= 0:
+                del shop["stock"][item]
 
-                        profit = (
-                            shop["stock"][item][1]
-                            - shop["stock"][item][2]
-                        ) * qty
+            shop["profit"] = shop.get("profit", 0.0) + profit
 
-                        shop["stock"][item][0] -= qty
-
-                        shop["profit"] += profit
-
-                        if paid == "Yes":
-                            shop["sales"] += total
-
-                            st.success(
-                                f"Sale successful! Total: ₦{total:,.2f}"
-                            )
-
-                        else:
-                            shop["debtors"][customer] = (
-                                shop["debtors"].get(customer, 0) + total
-                            )
-
-                            st.warning(
-                                f"{customer} owes ₦{shop['debtors'][customer]:,.2f}"
-                            )
-
-                        save()
-                        st.rerun()
-
+            if paid == "Yes":
+                shop["sales"] = shop.get("sales", 0.0) + total
+                st.success(f"Sale successful! Total: ₦{total:,.2f}")
             else:
-                st.info("No stock available for sale.")
+                shop["debtors"][customer] = shop["debtors"].get(customer, 0.0) + total
+                st.warning(f"{customer} owes ₦{shop['debtors'][customer]:,.2f}")
 
-        # DEBTORS
-        elif menu == "Debtors":
-            st.subheader("Customer Debts")
+            save()
+            st.rerun()
 
-            if shop["debtors"]:
-                for customer, amount in shop["debtors"].items():
-                    st.write(
-                        f"**{customer}** owes ₦{amount:,.2f}"
-                    )
+    # DEBTORS
+    elif menu == "Debtors":
+        st.subheader("Customer Debts")
 
-                total_debt = sum(shop["debtors"].values())
-
-                st.warning(
-                    f"Total Outstanding Debt: ₦{total_debt:,.2f}"
-                )
-
-            else:
-                st.success("Nobody owes you!")
-
-        # REPORT
-        elif menu == "Report":
-            st.subheader("Business Report")
+        if shop.get("debtors"):
+            for customer, amount in shop["debtors"].items():
+                st.write(f"**{customer}** owes ₦{amount:,.2f}")
 
             total_debt = sum(shop["debtors"].values())
+            st.warning(f"Total Outstanding Debt: ₦{total_debt:,.2f}")
+        else:
+            st.success("Nobody owes you!")
 
-            st.metric(
-                "Cash Sales",
-                f"₦{shop['sales']:,.2f}"
-            )
+    # REPORT
+    elif menu == "Report":
+        st.subheader("Business Report")
 
-            st.metric(
-                "Total Profit",
-                f"₦{shop['profit']:,.2f}"
-            )
+        total_debt = sum(shop.get("debtors", {}).values())
+        cash_sales = shop.get("sales", 0.0)
+        total_profit = shop.get("profit", 0.0)
 
-            st.metric(
-                "Total Debt Outside",
-                f"₦{total_debt:,.2f}"
-            )
+        st.metric("Cash Sales", f"₦{cash_sales:,.2f}")
+        st.metric("Total Profit", f"₦{total_profit:,.2f}")
+        st.metric("Total Debt Outside", f"₦{total_debt:,.2f}")
+        st.metric("Total Stock Items", len(shop.get("stock", {})))
 
-            st.metric(
-                "Total Stock Items",
-                len(shop["stock"])
-            )
-
-        st.markdown("---")
-
-        st.caption(
-            "© 2026 KureTech | WhatsApp: 09066964729 | Pay: Opay 9066964729"
-        )
+    st.markdown("---")
+    st.caption("© 2026 KureTech | WhatsApp: 09066564729 | Pay: Opay 9066564729")
+    
+    
