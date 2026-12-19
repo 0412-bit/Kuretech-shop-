@@ -53,9 +53,9 @@ if not st.session_state.user:
     else:
         st.info(f"You have {days_left} days left of your free trial")
 
-        if user and user["password"] == hash_pw(password):
-            if not user["active"]:
-        st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
+    if user and user["password"] == hash_pw(password):
+        if not user["active"]:
+            st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
     else:
         st.session_state.user = username
         st.rerun()
