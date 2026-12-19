@@ -82,16 +82,16 @@ st.write("60 Days FREE - No Approval Needed. Start Now!")
 new_shop2 = st.text_input("Your Shop Name")
 new_user2 = st.text_input("Choose Username")
 new_pass2 = st.text_input("Choose Password", type="password")
-    if st.button("Create My FREE Account"):
-        if new_user2 in db["users"]:
-            st.error("Username already exists, choose another")
-        elif new_shop2 and new_user2 and new_pass2:
-            db["users"][new_user2] = {"password": hash_pw(new_pass2), "shop": new_shop2, "role": "shop", "active": True, "trial_start": str(datetime.date.today())}
-            db["shops"][new_shop2] = {"owner": new_user2, "items": {}}
-            save()
-            st.success("Account Created! Now login above.")
-        else:
-            st.error("Fill Shop Name, Username and Password")
+if st.button("Create My FREE Account"):
+    if new_user2 in db["users"]:
+        st.error("Username already exists, choose another")
+    elif new_shop2 and new_user2 and new_pass2:
+        db["users"][new_user2] = {"password": hash_pw(new_pass2), "shop": new_shop2, "role": "shop", "active": True, "trial_start": str(datetime.date.today())}
+        db["shops"][new_shop2] = {"owner": new_user2, "items": {}}
+        save()
+        st.success("Account Created! Now login above.")
+    else:
+        st.error("Fill Shop Name, Username and Password")
         
     st.stop()
 username = st.session_state.user
