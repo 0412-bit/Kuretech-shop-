@@ -25,8 +25,8 @@ def save():
     with open(FILE, "w") as f:
         json.dump(db, f)
 
-st.title("🏪 KureTech Shop Manager")
-st.caption("Built by KureTech - Secure Stock & Sales System")
+st.title("🏪 My shop Manager")
+st.caption("By Kuretech - Smart Stocks, Sales & Dept Manager")
 
 if "user" not in st.session_state:
     st.session_state.user = None
@@ -35,8 +35,42 @@ if "user" not in st.session_state:
 if not st.session_state.user:
     username = st.text_input("Username")
     password = st.text_input("Password", type="password")
-    if st.button("Login"):
-        user = db["users"].get(username)
+    if user["role"] != "admin":
+    created = user.get("created", str(date.today()))
+    days_used = (date.today() - date.fromisoformat(created)).days
+    days_left = 60 - days_used
+    if days_left <= 0:
+        st.error("Your 2 months FREE trial has ended.")
+        st.write("Pay ₦1,500 to continue for 1 more month.")
+        st.write("Pay to Opay: 9066964729")
+        st.write("Account Name: Kure Ishaku")
+        st.write("After payment, upload your receipt below.")
+        receipt = st.file_uploader("Upload Payment Receipt", type=["jpg", "png", "jpeg"])
+        if st.button("I Have Paid"):
+            st.success("Receipt received! Admin will activate you soon.")
+        st.link_button("Chat Admin on WhatsApp", "https://wa.me/2349066964729")
+        st.stop()
+    else:
+        st.info(f"You have {days_left} days left of your free trial")
+if not user["active"]:
+    st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
+    days_used = (date.today() - date.fromisoformat(created)).days
+    days_left = 60 - days_used
+    if days_left <= 0:
+        st.error("Your 2 months FREE trial has ended.")
+        st.write("Pay ₦1,500 to continue for 1 more month.")
+        st.write("Pay to Opay: 9066964729")
+        st.write("Account Name: Kure Ishaku")
+        st.write("After payment, upload your receipt below.")
+        receipt = st.file_uploader("Upload Payment Receipt", type=["jpg", "png", "jpeg"])
+        if st.button("I Have Paid"):
+            st.success("Receipt received! Admin will activate you soon.")
+        st.link_button("Chat Admin on WhatsApp", "https://wa.me/2349066964729")
+        st.stop()
+    else:
+        st.info(f"You have {days_left} days left of your free trial")
+if not user["active"]:
+    st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
         if user and user["password"] == hash_pw(password):
             if not user["active"]:
                 st.error("Your account is paused. Contact KureTech")
@@ -129,3 +163,5 @@ else:
         st.metric("Cash Sales", f"₦{shop['sales']}")
         st.metric("Profit", f"₦{shop['profit']}")
         st.metric("Total Debt Outside", f"₦{sum(shop['debtors'].values())}")
+st.markdown("---")
+st.caption("© 2026 KureTech | WhatsApp: 09066964729 | Pay: Opay 9066964729")
