@@ -60,9 +60,25 @@ if user and user.get("role") != "admin":
         st.session_state.user = username
         st.rerun()
 else:
-    st.error("Wrong username or password")
-    st.stop()
-
+    if username and password:
+        st.error("Wrong username or password")
+    st.markdown("---")
+    st.subheader("New Here? Create Your FREE Shop Account")
+    st.write("60 Days FREE - No Approval Needed. Start Now!")
+    new_shop2 = st.text_input("Your Shop Name")
+    new_user2 = st.text_input("Choose Username")
+    new_pass2 = st.text_input("Choose Password", type="password")
+    if st.button("Create My FREE Account"):
+        if new_user2 in db["users"]:
+            st.error("Username already exists, choose another one")
+        elif new_shop2 and new_user2 and new_pass2:
+            db["users"][new_user2] = {"password": hash_pw(new_pass2), "role": "shop", "active": True, "shop": new_shop2, "created": str(date.today())}
+            db["shops"][new_shop2] = {"owner": new_user2, "items": {}, "sales": [], "debtors": {}}
+            save()
+            st.success("Account Created! Now login above with your new username.")
+        else:
+            st.error("Fill Shop Name, Username and Password")
+        st.stop()
 username = st.session_state.user
 role = db["users"][username]["role"]
 st.success(f"Welcome, {username}")
