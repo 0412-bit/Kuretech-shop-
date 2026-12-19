@@ -60,15 +60,34 @@ with st.expander("Create New Account"):
     new_user2 = st.text_input("Choose Username")
     new_pass2 = st.text_input("Choose Password", type="password")
     if st.button("Create My FREE Account"):
-        if new_user2 in db["users"]:
-            st.error("Username already exists, choose another")
-        elif new_shop2 and new_user2 and new_pass2:
-            db["users"][new_user2] = {"password": hash_pw(new_pass2), "shop": new_shop2, "role": "shop", "active": True, "trial_start": str(datetime.date.today())}
-            db["shops"][new_shop2] = {"owner": new_user2, "items": {}}
-            save()
-            st.success("Account Created! Now login above.")
-        else:
-            st.error("Fill Shop Name, Username and Password")
+    if not new_shop2 or not new_user2 or not new_pass2:
+        st.error("Fill Shop Name, Username and Password")
+
+    elif new_user2 in db["users"]:
+        st.error("Username already exists, choose another")
+
+    elif new_shop2 in db["shops"]:
+        st.error("Shop name already exists, choose another")
+
+    else:
+        db["users"][new_user2] = {
+            "password": hash_pw(new_pass2),
+            "shop": new_shop2,
+            "shop_name": new_shop2,
+            "role": "shop",
+            "active": True
+        }
+
+        db["shops"][new_shop2] = {
+            "owner": new_user2,
+            "items": {},
+            "sales": 0,
+            "profit": 0
+        }
+
+        save()
+
+        st.success("Account Created! Now login above.")
 with st.expander("Forgot Password?"):
     st.write("Follow these steps to change your password:")
     st.write("Step 1: Enter your Username")
