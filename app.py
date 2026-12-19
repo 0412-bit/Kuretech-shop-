@@ -98,19 +98,23 @@ with st.expander("Forgot Password?"):
     forgot_shop = st.text_input("Your Shop Name for Reset")
     forgot_pass = st.text_input("New Password", type="password")
     if st.button("Reset My Password"):
-        if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
-            db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
-            save()
-            st.success("Password Reset! Now login above.")
-        else:
-            st.error("Username or Shop Name does not match.")
-    st.stop()
+    if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
+        db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
+        save()
+        st.success("Password Reset! Now login above.")
+    else:
+        st.error("Username or Shop Name does not match.")
+        st.stop()
+
 username = st.session_state.user
+
 if username not in db["users"]:
     st.session_state.user = None
     st.stop()
+
 role = db["users"][username]["role"]
-st.success(f"Welcome, {username}")
+st.success(f"Welcome, {username}!")
+
 if st.button("Logout"):
     st.session_state.user = None
     st.rerun()
