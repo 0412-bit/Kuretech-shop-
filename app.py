@@ -257,17 +257,31 @@ if role == "admin":
 
 
     # SHOP PAGE
-    else:
-        shop = db["shops"][username]
+else:
+    # Safely ensure "shops" and the user's shop exist
+    if "shops" not in db:
+        db["shops"] = {}
 
-        st.header(db["users"][username]["shop_name"])
+    if username not in db["shops"]:
+        db["shops"][username] = {
+            "stock": {},
+            "debtors": {},   # add any other keys your app uses
+            "sales": []      # e.g. for your Report section
+        }
+        save()
 
-        menu = st.selectbox(
-            "Menu",
-            ["Sell Item", "See Stock", "Add Item", "Debtors", "Report"]
-        )
+    shop = db["shops"][username]
 
-        # ADD ITEM
+    # Use .get() here to avoid a KeyError on "shop_name" as well
+    shop_name = db["users"].get(username, {}).get("shop_name", f"{username}'s Shop")
+    st.header(shop_name)
+
+    menu = st.selectbox(
+        "Menu",
+        ["Sell Item", "See Stock", "Add Item", "Debtors", "Report"]
+    )
+
+      # ADD ITEM
         if menu == "Add Item":
             st.subheader("Add New Item")
 
