@@ -258,21 +258,22 @@ if role == "admin":
 
     # SHOP PAGE
 else:
-    # Safely ensure "shops" and the user's shop exist
+    # Ensure "shops" and user's shop exist so you never get a KeyError
     if "shops" not in db:
         db["shops"] = {}
 
     if username not in db["shops"]:
         db["shops"][username] = {
             "stock": {},
-            "debtors": {},   # add any other keys your app uses
-            "sales": []      # e.g. for your Report section
+            "debtors": {},
+            "sales": 0.0,
+            "profit": 0.0
         }
         save()
 
     shop = db["shops"][username]
 
-    # Use .get() here to avoid a KeyError on "shop_name" as well
+    # Safely get shop name
     shop_name = db["users"].get(username, {}).get("shop_name", f"{username}'s Shop")
     st.header(shop_name)
 
@@ -281,14 +282,14 @@ else:
         ["Sell Item", "See Stock", "Add Item", "Debtors", "Report"]
     )
 
-              # ADD ITEM
+    # ADD ITEM
     if menu == "Add Item":
         st.subheader("Add New Item")
 
         name = st.text_input("Item Name").strip().lower()
         qty = st.number_input("Quantity", min_value=1, step=1)
-        sell = st.number_input("Selling Price #", min_value=0.0)
-        cost = st.number_input("Cost Price #", min_value=0.0)
+        sell = st.number_input("Selling Price ₦", min_value=0.0)
+        cost = st.number_input("Cost Price ₦", min_value=0.0)
 
         if st.button("Add"):
             if not name:
@@ -306,75 +307,66 @@ else:
     # SEE STOCK
     elif menu == "See Stock":
         st.subheader("Available Stock")
-        
 
-            if shop["stock"]:
-                for item, info in shop["stock"].items():
-                    st.write(
-                        f"**{item.title()}** - "
-                        f"Quantity: {info[0]} | "
-                        f"Selling Price: ₦{info[1]:,.2f} | "
-                        f"Cost Price: ₦{info[2]:,.2f}"
-                    )
-
-                    if info[0] <= 3:
-                        st.warning(f"{item.title()} is finishing!")
-
-            else:
-                st.info("No items available. Please add stock.")
-
-        # SELL ITEM
-        elif menu == "Sell Item":
-            st.subheader("Sell Item")
-
-            if shop["stock"]:
-                item = st.selectbox(
-                    "Select Item",
-                    list(shop["stock"].keys())
+        if shop.get("stock"):
+            for item, info in shop["stock"].items():
+                st.write(
+                    f"**{item.title()}** - "
+                    f"Quantity: {info[0]} | "
+                    f"Selling Price: ₦{info[1]:,.2f} | "
+                    f"Cost Price: ₦{info[2]:,.2f}"
                 )
 
-                qty = st.number_input(
-                    "Quantity",
-                    min_value=1,
-                    step=1
-                )
+                if info[0] <= 3:
+                    st.warning(f"{item.title()} is finishing!")
+        else:
+            st.info("No items available. Please add stock.")
 
-                paid = st.radio(
-                    "Payment",
-                    ["Yes", "No - Debt"]
-                )
+    # SELL ITEM
+    elif menu == "Sell Item":
+        st.subheader("Sell Item")
 
-                customer = ""
+        # Filter out items with 0 stock
+        available_items = [k for k, v in shop.get("stock", {}).items() if v[0] > 0]
 
-                if paid == "No - Debt":
-                    customer = st.text_input("Customer Name").strip()
+        if available_items:
+            item = st.selectbox("Select Item", ["Select Item"] + available_items)
 
-                if st.button("Complete Sale"):
+            qty = st.number_input("Quantity", min_value=1, step=1)
+            paid = st.radio("Payment", ["Yes", "No - Debt"])
 
-                    if qty > shop["stock"][item][0]:
-                        st.error("Not enough stock!")
+            customer = ""
+            if paid == "No - Debt":
+                customer = st.text_input("Customer Name").strip()
 
-                    elif paid == "No - Debt" and not customer:
-                        st.error("Enter customer name.")
-                            else:
-            total = shop["stock"][item][1] * qty
-            profit = (shop["stock"][item][1] - shop["stock"][item][2]) * qty
+            if st.button("Complete Sale"):
+                if item == "Select Item":
+                    st.error("Please select an item to sell.")
+                elif qty > shop["stock"][item][0]:
+                    st.error("Not enough stock!")
+                elif paid == "No - Debt" and not customer:
+                    st.error("Enter customer name.")
+                else:
+                    total = shop["stock"][item][1] * qty
+                    profit = (shop["stock"][item][1] - shop["stock"][item][2]) * qty
 
-            shop["stock"][item][0] -= qty
-            if shop["stock"][item][0] <= 0:
-                del shop["stock"][item]
+                    # Deduct stock
+                    shop["stock"][item][0] -= qty
 
-            shop["profit"] = shop.get("profit", 0.0) + profit
+                    # Update profit and sales/debt
+                    shop["profit"] = shop.get("profit", 0.0) + profit
 
-            if paid == "Yes":
-                shop["sales"] = shop.get("sales", 0.0) + total
-                st.success(f"Sale successful! Total: ₦{total:,.2f}")
-            else:
-                shop["debtors"][customer] = shop["debtors"].get(customer, 0.0) + total
-                st.warning(f"{customer} owes ₦{shop['debtors'][customer]:,.2f}")
+                    if paid == "Yes":
+                        shop["sales"] = shop.get("sales", 0.0) + total
+                        st.success(f"Sale successful! Total: ₦{total:,.2f}")
+                    else:
+                        shop["debtors"][customer] = shop["debtors"].get(customer, 0.0) + total
+                        st.warning(f"{customer} owes ₦{shop['debtors'][customer]:,.2f}")
 
-            save()
-            st.rerun()
+                    save()
+                    st.rerun()
+        else:
+            st.info("No stock available for sale.")
 
     # DEBTORS
     elif menu == "Debtors":
@@ -404,5 +396,4 @@ else:
 
     st.markdown("---")
     st.caption("© 2026 KureTech | WhatsApp: 09066564729 | Pay: Opay 9066564729")
-    
     
