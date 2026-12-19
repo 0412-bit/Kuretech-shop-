@@ -60,7 +60,7 @@ if user and user.get("role") != "admin":
         st.session_state.user = username
         st.rerun()
 st.markdown("---")
-with st.expander("Create New Account"):
+    with st.expander("Create New Account"):
         st.write("60 Days FREE - No Approval Needed. Start Now!")
         new_shop2 = st.text_input("Your Shop Name")
         new_user2 = st.text_input("Choose Username")
