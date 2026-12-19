@@ -55,14 +55,18 @@ if user and user.get("role") != "admin":
         st.info(f"You have {days_left} days left of your free trial")
 
     if user and user["password"] == hash_pw(password):
-        if not user["active"]:
-            st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
-        st.session_state.user = username
-        st.rerun()
+            if not user["active"]:
+                st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
+            else:
+                st.session_state.user = username
+                st.rerun()
         else:
             st.error("Invalid Username or Password")
-            st.markdown("---")
+
+        st.markdown("---")
+
         with st.expander("Create New Account"):
+            st.write("60 Days FREE - No Approval Needed. Start Now!")
             st.write("60 Days FREE - No Approval Needed. Start Now!")
             new_shop2 = st.text_input("Your Shop Name")
             new_user2 = st.text_input("Choose Username")
