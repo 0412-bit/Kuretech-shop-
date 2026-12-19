@@ -60,34 +60,34 @@ with st.expander("Create New Account"):
     new_user2 = st.text_input("Choose Username")
     new_pass2 = st.text_input("Choose Password", type="password")
     if st.button("Create My FREE Account"):
-    if not new_shop2 or not new_user2 or not new_pass2:
-        st.error("Fill Shop Name, Username and Password")
+        if not new_shop2 or not new_user2 or not new_pass2:
+            st.error("Fill Shop Name, Username and Password")
 
-    elif new_user2 in db["users"]:
-        st.error("Username already exists, choose another")
+        elif new_user2 in db["users"]:
+            st.error("Username already exists, choose another")
 
-    elif new_shop2 in db["shops"]:
-        st.error("Shop name already exists, choose another")
+        elif new_shop2 in db["shops"]:
+            st.error("Shop name already exists, choose another")
 
-    else:
-        db["users"][new_user2] = {
-            "password": hash_pw(new_pass2),
-            "shop": new_shop2,
-            "shop_name": new_shop2,
-            "role": "shop",
-            "active": True
-        }
+        else:
+            db["users"][new_user2] = {
+                "password": hash_pw(new_pass2),
+                "shop": new_shop2,
+                "shop_name": new_shop2,
+                "role": "shop",
+                "active": True
+            }
 
-        db["shops"][new_shop2] = {
-            "owner": new_user2,
-            "items": {},
-            "sales": 0,
-            "profit": 0
-        }
+            db["shops"][new_shop2] = {
+                "owner": new_user2,
+                "items": {},
+                "sales": 0,
+                "profit": 0
+            }
 
-        save()
+            save()
 
-        st.success("Account Created! Now login above.")
+            st.success("Account Created! Now login above.")
 with st.expander("Forgot Password?"):
     st.write("Follow these steps to change your password:")
     st.write("Step 1: Enter your Username")
@@ -98,13 +98,13 @@ with st.expander("Forgot Password?"):
     forgot_shop = st.text_input("Your Shop Name for Reset")
     forgot_pass = st.text_input("New Password", type="password")
     if st.button("Reset My Password"):
-    if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
-        db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
-        save()
-        st.success("Password Reset! Now login above.")
-    else:
-        st.error("Username or Shop Name does not match.")
-        st.stop()
+        if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
+            db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
+            save()
+            st.success("Password Reset! Now login above.")
+        else:
+            st.error("Username or Shop Name does not match.")
+            st.stop()
 
 username = st.session_state.user
 
