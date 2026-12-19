@@ -49,8 +49,8 @@ if user and user.get("role") != "admin":
         receipt = st.file_uploader("Upload Payment Receipt", type=["jpg", "png", "jpeg"])
         if st.button("I Have Paid"):
             st.success("Receipt received! Admin will activate you soon.")
-        st.link_button("Chat Admin on WhatsApp", "https://wa.me/2349066964729")
-        st.stop()
+            st.link_button("Chat Admin on WhatsApp", "https://wa.me/2349066964729")
+            st.stop()
     else:
         st.info(f"You have {days_left} days left of your free trial")
 
