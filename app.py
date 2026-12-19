@@ -93,6 +93,9 @@ if user and user.get("role") != "admin":
                 st.error("Username or Shop Name does not match.")
     st.stop()
 username = st.session_state.user
+if username not in db["users"]:
+    st.session_state.user = None
+    st.stop()
 role = db["users"][username]["role"]
 st.success(f"Welcome, {username}")
 if st.button("Logout"):
