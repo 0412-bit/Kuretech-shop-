@@ -78,14 +78,14 @@ else:
             st.success("Account Created! Now login above with your new username.")
         else:
             st.error("Fill Shop Name, Username and Password")
-        st.stop()
+    st.stop()
 username = st.session_state.user
 role = db["users"][username]["role"]
 st.success(f"Welcome, {username}")
-
 if st.button("Logout"):
     st.session_state.user = None
     st.rerun()
+    
 
 # ADMIN PAGE - ONLY YOU
 if role == "admin":
