@@ -28,94 +28,205 @@ def save():
 st.title("🏪 My shop Manager")
 st.caption("By Kuretech - Smart Stocks, Sales & Dept Manager")
 
+# SESSION MANAGEMENT
 if "user" not in st.session_state:
     st.session_state.user = None
 
-# LOGIN
+# CUSTOM DESIGN
+st.markdown("""
+<style>
+.stApp {
+    background-color: #101010;
+    color: white;
+}
 
-username = st.text_input("Username")
-password = st.text_input("Password", type="password")
+h1, h2, h3 {
+    color: #D4AF37 !important;
+}
 
-if st.button("Login"):
+.login-box {
+    background-color: #1c1c1c;
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid #D4AF37;
+    text-align: center;
+}
 
-    user = db["users"].get(username)
+.stButton > button {
+    background-color: #D4AF37;
+    color: black;
+    border-radius: 10px;
+    border: none;
+    font-weight: bold;
+    width: 100%;
+    padding: 10px;
+}
 
-    if user and user["password"] == hash_pw(password):
+.stTextInput input {
+    background-color: #252525;
+    color: white;
+}
+</style>
+""", unsafe_allow_html=True)
 
-        if not user.get("active", True):
-            st.error("Your account is not active.")
 
-        else:
-            st.session_state.user = username
-            st.rerun()
+# LOGIN PAGE
+if st.session_state.user is None:
 
-    else:
-        st.error("Invalid Username or Password")
+    st.markdown("<br><br>", unsafe_allow_html=True)
 
-st.markdown("---")
-with st.expander("Create New Account"):
-    st.write("60 Days FREE - No Approval Needed. Start Now!")
-    st.write("60 Days FREE - No Approval Needed. Start Now!")
-    new_shop2 = st.text_input("Your Shop Name")
-    new_user2 = st.text_input("Choose Username")
-    new_pass2 = st.text_input("Choose Password", type="password")
-    if st.button("Create My FREE Account"):
-        if not new_shop2 or not new_user2 or not new_pass2:
-            st.error("Fill Shop Name, Username and Password")
+    left, center, right = st.columns([1, 2, 1])
 
-        elif new_user2 in db["users"]:
-            st.error("Username already exists, choose another")
+    with center:
 
-        elif new_shop2 in db["shops"]:
-            st.error("Shop name already exists, choose another")
+        st.markdown("""
+        <div class="login-box">
+            <h1>👑 ONLY KURE</h1>
+            <p>SMART SHOP MANAGEMENT SYSTEM</p>
+            <p>Welcome Back!</p>
+        </div>
+        """, unsafe_allow_html=True)
 
-        else:
-            db["users"][new_user2] = {
-                "password": hash_pw(new_pass2),
-                "shop": new_shop2,
-                "shop_name": new_shop2,
-                "role": "shop",
-                "active": True
-            }
+        login_tab, create_tab, forgot_tab = st.tabs([
+            "Login",
+            "Create Account",
+            "Forgot Password"
+        ])
 
-            db["shops"][new_shop2] = {
-                "owner": new_user2,
-                "items": {},
-                "sales": 0,
-                "profit": 0
-            }
+        # LOGIN
+        with login_tab:
 
-            save()
+            with st.form("login_form"):
 
-            st.success("Account Created! Now login above.")
-with st.expander("Forgot Password?"):
-    st.write("Follow these steps to change your password:")
-    st.write("Step 1: Enter your Username")
-    st.write("Step 2: Enter your Shop Name")
-    st.write("Step 3: Enter your New Password")
-    st.write("Step 4: Tap Reset My Password, then login above")
-    forgot_user = st.text_input("Your Username for Reset")
-    forgot_shop = st.text_input("Your Shop Name for Reset")
-    forgot_pass = st.text_input("New Password", type="password")
-    if st.button("Reset My Password"):
-        if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
-            db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
-            save()
-            st.success("Password Reset! Now login above.")
-        else:
-            st.error("Username or Shop Name does not match.")
-            st.stop()
+                username = st.text_input("Username")
 
+                password = st.text_input(
+                    "Password",
+                    type="password"
+                )
+
+                login = st.form_submit_button("LOGIN")
+
+                if login:
+
+                    user = db["users"].get(username)
+
+                    if user and user["password"] == hash_pw(password):
+
+                        if not user.get("active", True):
+                            st.error("Your account is not active.")
+
+                        else:
+                            st.session_state.user = username
+                            st.rerun()
+
+                    else:
+                        st.error("Invalid Username or Password")
+
+
+        # CREATE ACCOUNT
+        with create_tab:
+
+            st.subheader("Create Your Shop Account")
+
+            with st.form("create_form"):
+
+                new_shop2 = st.text_input("Shop Name")
+
+                new_user2 = st.text_input("Choose Username")
+
+                new_pass2 = st.text_input(
+                    "Choose Password",
+                    type="password"
+                )
+
+                create = st.form_submit_button("CREATE ACCOUNT")
+
+                if create:
+
+                    if not new_shop2 or not new_user2 or not new_pass2:
+                        st.error("Fill Shop Name, Username and Password")
+
+                    elif new_user2 in db["users"]:
+                        st.error("Username already exists")
+
+                    elif new_shop2 in db["shops"]:
+                        st.error("Shop name already exists")
+
+                    else:
+
+                        db["users"][new_user2] = {
+                            "password": hash_pw(new_pass2),
+                            "shop": new_shop2,
+                            "shop_name": new_shop2,
+                            "role": "shop",
+                            "active": True
+                        }
+
+                        db["shops"][new_shop2] = {
+                            "owner": new_user2,
+                            "stock": {},
+                            "debtors": {},
+                            "sales": 0,
+                            "profit": 0
+                        }
+
+                        save()
+
+                        st.success("Account Created Successfully!")
+                        st.info("You can now login.")
+
+
+        # FORGOT PASSWORD
+        with forgot_tab:
+
+            st.subheader("Reset Your Password")
+
+            with st.form("reset_form"):
+
+                forgot_user = st.text_input("Your Username")
+
+                forgot_shop = st.text_input("Your Shop Name")
+
+                forgot_pass = st.text_input(
+                    "New Password",
+                    type="password"
+                )
+
+                reset = st.form_submit_button("RESET PASSWORD")
+
+                if reset:
+
+                    if (
+                        forgot_user in db["users"]
+                        and db["users"][forgot_user].get("shop") == forgot_shop
+                        and forgot_pass
+                    ):
+
+                        db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
+
+                        save()
+
+                        st.success("Password Reset Successfully!")
+
+                    else:
+                        st.error("Username or Shop Name does not match.")
+
+    st.stop()
+
+
+# USER SESSION
 username = st.session_state.user
 
 if username not in db["users"]:
     st.session_state.user = None
-    st.stop()
+    st.rerun()
 
 role = db["users"][username]["role"]
+
 st.success(f"Welcome, {username}!")
 
-if st.button("Logout"):
+if st.button("LOGOUT"):
     st.session_state.user = None
     st.rerun()
     
