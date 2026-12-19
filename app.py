@@ -61,7 +61,7 @@ if user and user.get("role") != "admin":
         st.session_state.user = username
         st.rerun()
 st.markdown("---")
-st.header("Forgot Password?")   <- NOW OUTSIDE, IN FRONT VIEW
+st.header("Forgot Password?")
 st.write("Follow these steps to change your password:")
 st.write("Step 1: Enter your Username")
 st.write("Step 2: Enter your Shop Name")
