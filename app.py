@@ -36,9 +36,9 @@ if not st.session_state.user:
     username = st.text_input("Username")
     password = st.text_input("Password", type="password")
     if user["role"] != "admin":
-    created = user.get("created", str(date.today()))
-    days_used = (date.today() - date.fromisoformat(created)).days
-    days_left = 60 - days_used
+        created = user.get("created", str(date.today()))
+        days_used = (date.today() - date.fromisoformat(created)).days
+        days_left = 60 - days_used
     if days_left <= 0:
         st.error("Your 2 months FREE trial has ended.")
         st.write("Pay ₦1,500 to continue for 1 more month.")
