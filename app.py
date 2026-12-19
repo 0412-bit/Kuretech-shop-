@@ -57,7 +57,6 @@ if user and user.get("role") != "admin":
     if user and user["password"] == hash_pw(password):
         if not user["active"]:
             st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
-    else:
         st.session_state.user = username
         st.rerun()
 st.markdown("---")
@@ -71,28 +70,28 @@ forgot_user = st.text_input("Your Username for Reset")
 forgot_shop = st.text_input("Your Shop Name for Reset")
 forgot_pass = st.text_input("New Password", type="password")
 if st.button("Reset My Password"):
-            if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
-                db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
-                save()
-                st.success("Password Reset! Now login above.")
-            else:
-                st.error("Username or Shop Name does not match.")
+    if forgot_user in db["users"] and db["users"][forgot_user]["shop"] == forgot_shop:
+        db["users"][forgot_user]["password"] = hash_pw(forgot_pass)
+        save()
+        st.success("Password Reset! Now login above.")
+    else:
+        st.error("Username or Shop Name does not match.")
 
 st.markdown("---")
 st.write("60 Days FREE - No Approval Needed. Start Now!")
-        new_shop2 = st.text_input("Your Shop Name")
-        new_user2 = st.text_input("Choose Username")
-        new_pass2 = st.text_input("Choose Password", type="password")
-        if st.button("Create My FREE Account"):
-            if new_user2 in db["users"]:
-                st.error("Username already exists, choose another")
-            elif new_shop2 and new_user2 and new_pass2:
-                db["users"][new_user2] = {"password": hash_pw(new_pass2), "shop": new_shop2, "role": "shop", "active": True, "trial_start": str(datetime.date.today())}
-                db["shops"][new_shop2] = {"owner": new_user2, "items": {}}
-                save()
-                st.success("Account Created! Now login above.")
-            else:
-                st.error("Fill Shop Name, Username and Password")
+new_shop2 = st.text_input("Your Shop Name")
+new_user2 = st.text_input("Choose Username")
+new_pass2 = st.text_input("Choose Password", type="password")
+    if st.button("Create My FREE Account"):
+        if new_user2 in db["users"]:
+            st.error("Username already exists, choose another")
+        elif new_shop2 and new_user2 and new_pass2:
+            db["users"][new_user2] = {"password": hash_pw(new_pass2), "shop": new_shop2, "role": "shop", "active": True, "trial_start": str(datetime.date.today())}
+            db["shops"][new_shop2] = {"owner": new_user2, "items": {}}
+            save()
+            st.success("Account Created! Now login above.")
+        else:
+            st.error("Fill Shop Name, Username and Password")
         
     st.stop()
 username = st.session_state.user
