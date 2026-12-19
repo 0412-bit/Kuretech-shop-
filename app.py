@@ -35,6 +35,7 @@ if "user" not in st.session_state:
 if not st.session_state.user:
     username = st.text_input("Username")
     password = st.text_input("Password", type="password")
+    login_clicked = st.button("Login")
     user = db["users"].get(username)
 if user and user.get("role") != "admin":
     created = user.get("created", str(date.today()))
