@@ -59,6 +59,8 @@ if user and user.get("role") != "admin":
             st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
         st.session_state.user = username
         st.rerun()
+        else:
+            st.error("Invalid Username or Password")
     st.markdown("---")
 with st.expander("Create New Account"):
     st.write("60 Days FREE - No Approval Needed. Start Now!")
