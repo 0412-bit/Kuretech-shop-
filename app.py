@@ -56,12 +56,10 @@ if user and user.get("role") != "admin":
 
     if user and user["password"] == hash_pw(password):
         if not user["active"]:
-            st.error("Your account is paused. Contact Admin on WhatsApp: 09066964729")
+            st.error("Invalid Username or Password")
         else:
             st.session_state.user = username
             st.rerun()
-        else:
-            st.error("Invalid Username or Password")
 
         st.markdown("---")
 
